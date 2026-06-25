@@ -74,14 +74,37 @@ DEVHUB="$DEVHUB" bash "$DEVHUB/_meta/pipeline/refine-clips.sh"
 tail -n 20 "$DEVHUB/_meta/pipeline/refine.log"
 ```
 
-### macOS (launchd)
+### macOS + iCloud → Folder Action (AppleScript) ★권장★
+> ⚠️ **launchd + WatchPaths는 iCloud Drive 폴더에서 안정적으로 fire되지 않는다**(실측). iCloud면 폴더 액션을 쓴다.
+
+```bash
+# 1) 워커 스크립트를 LOCAL 경로로 복사 (iCloud에서 직접 실행하면 folder-action 컨텍스트에서 EINTR)
+mkdir -p ~/.local/bin ~/.local/share/devhub
+cp "$DEVHUB/_meta/pipeline/refine-clips.sh" ~/.local/bin/devhub-refine-clips.sh
+chmod +x ~/.local/bin/devhub-refine-clips.sh
+# (스크립트는 DEVHUB를 env/기본값으로 읽는다. 기본이 ~/dev-hub가 아니면 아래 export를
+#  AppleScript의 do shell script에 'DEVHUB=... ' 로 함께 넣거나 스크립트 상단 기본값을 수정)
+
+# 2) folder-action.applescript 의 __HOME__/__SCRIPT__ 치환
+sed -e "s|__HOME__|$HOME|g" -e "s|__SCRIPT__|$HOME/.local/bin/devhub-refine-clips.sh|g" \
+    "$DEVHUB/_meta/pipeline/folder-action.applescript" > /tmp/devhub-folder-action.applescript
+cat /tmp/devhub-folder-action.applescript   # 내용 확인 후 사용
+```
+3) **폴더 액션 연결**: Finder에서 `dev-hub/_clips` 우클릭 → *서비스/빠른 동작 → 폴더 액션 설정*, 또는 **Automator → "폴더 액션"** 새로 만들기 → 대상 폴더 `_clips` → *AppleScript 실행*에 위 내용 붙여넣기 → 저장.
+4) 검증: `_clips/`에 `.md` 하나 떨군 뒤 `~/.local/share/devhub/refine.log` 와 `folder-action.log` 확인.
+
+> 로그/락은 로컬(`~/.local/share/devhub/`)에 쓰고 iCloud 로그는 best-effort 미러(EINTR 회피). 헤드리스 Mac이면 자동 로그인 권장.
+
+<details><summary>참고: launchd 템플릿(비-iCloud 동기화에서만 권장)</summary>
+
+iCloud가 아닌 로컬/네트워크 폴더면 launchd WatchPaths도 가능:
 ```bash
 sed -e "s|__DEVHUB__|$DEVHUB|g" -e "s|__CLAUDE_BIN__|$(which claude)|g" \
     "$DEVHUB/_meta/pipeline/com.example.devhub-clip-refiner.plist" \
     > ~/Library/LaunchAgents/com.example.devhub-clip-refiner.plist
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.devhub-clip-refiner.plist
-# WatchPaths는 GUI 로그인 세션 필요 → 헤드리스 Mac은 자동 로그인 켜거나 cron 폴링 사용
 ```
+</details>
 
 ### Linux (systemd user)
 ```bash

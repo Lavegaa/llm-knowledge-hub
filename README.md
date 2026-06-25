@@ -141,7 +141,8 @@ raw 마크다운을 `_clips/`에 떨구기만 하면 되는, 무엇이든 OK인 
 ### (a) 폴더 watcher — OS별 선택
 | OS | 방법 |
 |---|---|
-| **macOS** | `launchd` + `WatchPaths`(GUI 세션 필요) 또는 `cron`/폴링 |
+| **macOS + iCloud** | **Folder Action(AppleScript)** ★ — launchd+WatchPaths는 iCloud에서 안정적으로 안 fire됨(실측). 워커는 로컬 경로(`~/.local/bin`)에서 실행 |
+| **macOS (비-iCloud)** | `launchd` + `WatchPaths`(GUI 세션 필요) 또는 `cron`/폴링 |
 | **Linux** | `systemd .path` 유닛, 또는 `inotifywait`(inotify-tools), 또는 cron 폴링 |
 | **Windows** | Task Scheduler + 폴링, 또는 `ReadDirectoryChangesW` 기반 스크립트 |
 | **아무 OS** | **N초 폴링 루프**(가장 이식성 높음 — 이벤트 안 잡혀도 동작) |
@@ -229,7 +230,11 @@ dev-hub-system/
 
 - **워커는 한 대만**(중복 정제 방지).
 - **디바운스**: 동기화 중인 파일을 너무 일찍 읽지 않게 N초 대기.
-- **placeholder**(클라우드 최적화): 파일이 0바이트 스텁일 수 있음 → 강제 다운로드 또는 최적화 off.
+- **placeholder**(클라우드 최적화): dataless 스텁은 `stat`이 논리 크기를 보고하므로 `[ -s ]`로 못 거름 → **항상 `brctl download` 먼저** 하고 검사(스크립트에 반영). 또는 최적화 off.
+- **iCloud 실전 교훈 (macOS)**:
+  - launchd+WatchPaths가 **iCloud 폴더에서 안 fire됨** → **Folder Action(AppleScript)** 사용.
+  - 워커 스크립트를 **로컬 경로**(`~/.local/bin`)에서 실행 — iCloud 경로 직접 실행은 folder-action 컨텍스트에서 **EINTR**.
+  - **로그·락은 로컬**(`~/.local/share/devhub/`), iCloud 로그는 best-effort 미러.
 - **인증**: 헤드리스 LLM이 무인 실행되려면 워커 머신에 로그인/API 키 필요.
 - **비용**: 클립마다 LLM 1회 호출. 폭주 방지(락·디바운스).
 - **human-in-the-loop**: 정제는 `0-inbox`까지만. 자동으로 `1-notes`에 넣지 않음(품질·중복 방지).
