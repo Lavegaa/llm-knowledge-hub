@@ -1,0 +1,104 @@
+# SETUP
+
+전체 개념·아키텍처는 [README.md](./README.md) 참고. 여기는 **설치 절차**만.
+
+## 0. 구성요소
+
+```
+dev-hub-system/
+├── chrome-extension/   # 캡처: 페이지 → 마크다운 → _clips/ (File System Access)
+├── vault-template/     # 지식 vault 골격 + 표준 + 정제 파이프라인
+│   ├── _meta/standard.md            # 지식 표준 (SSOT)
+│   ├── _meta/pipeline/              # 정제 워커
+│   │   ├── refine-prompt.md         # LLM 정제 지시
+│   │   ├── refine-clips.sh          # 워커(크로스플랫폼)
+│   │   ├── com.example.devhub-clip-refiner.plist  # macOS launchd
+│   │   ├── devhub-refiner.service/.path           # Linux systemd
+│   ├── _templates/                  # 노트 타입 6종 템플릿
+│   └── 0-inbox/ 1-notes/ 2-moc/ 9-archive/ _clips/ ...
+├── README.md
+└── SETUP.md
+```
+
+## 1. vault 만들기
+
+`vault-template/`의 내용을 **본인의 vault 위치**에 복사한다. 그 경로를 `$DEVHUB`라 하자.
+
+```bash
+# 예: Obsidian vault 안에 dev-hub 폴더로
+DEVHUB="/path/to/your/Obsidian/dev-hub"
+cp -R vault-template/ "$DEVHUB"
+```
+
+Obsidian을 쓰면 그 vault를 열고, (선택) 코어 **Bases** 활성화 → `_meta`에 대시보드 추가 가능. Obsidian 없이 아무 마크다운 에디터로도 됨.
+
+## 2. 동기화 선택 (워커 머신 ↔ 캡처 머신)
+
+`$DEVHUB`가 두 머신에서 같은 폴더를 가리키게만 하면 된다. 택1:
+
+- **단일 머신**: 동기화 불필요(캡처·워커가 같은 PC). 가장 단순.
+- **Syncthing**(추천, 자가호스팅): 두 머신에 `$DEVHUB` 공유 폴더 설정.
+- **Dropbox/Google Drive/iCloud**: 해당 폴더에 vault를 둠. 클라우드 "최적화/선택 동기화" 끄기(placeholder 방지).
+- **git**: vault를 repo로. 캡처는 push, 워커는 pull→정제→commit/push(자동화 필요).
+
+## 3. 캡처 — 크롬 익스텐션
+
+1. `chrome://extensions` → 개발자 모드 ON → **압축해제된 확장 로드** → `chrome-extension/` 선택
+2. 팝업 → **📁 _clips 폴더 설정** → `$DEVHUB/_clips` 선택 + 권한 허용 (최초 1회)
+3. 페이지에서 팝업 → **추출/미리보기** → 확인 → **저장** → `_clips/`에 raw 저장
+
+> 대안: Obsidian Web Clipper(앱 핸드오프)로 `_clips/`에 저장하거나, LLM에게 "정리해줘"로 직접 작성.
+
+## 4. 정제 워커 설치 (한 머신에서만!)
+
+전제: 워커 머신에 **헤드리스 LLM**이 실행돼야 함. Claude Code면 로그인(`claude` 1회 실행) 또는 API 키.
+
+```bash
+export DEVHUB="/path/to/your/dev-hub"
+chmod +x "$DEVHUB/_meta/pipeline/refine-clips.sh"
+# 동작 검증(수동):
+DEVHUB="$DEVHUB" bash "$DEVHUB/_meta/pipeline/refine-clips.sh"
+tail -n 20 "$DEVHUB/_meta/pipeline/refine.log"
+```
+
+### macOS (launchd)
+```bash
+sed -e "s|__DEVHUB__|$DEVHUB|g" -e "s|__CLAUDE_BIN__|$(which claude)|g" \
+    "$DEVHUB/_meta/pipeline/com.example.devhub-clip-refiner.plist" \
+    > ~/Library/LaunchAgents/com.example.devhub-clip-refiner.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.devhub-clip-refiner.plist
+# WatchPaths는 GUI 로그인 세션 필요 → 헤드리스 Mac은 자동 로그인 켜거나 cron 폴링 사용
+```
+
+### Linux (systemd user)
+```bash
+mkdir -p ~/.config/systemd/user
+cp "$DEVHUB"/_meta/pipeline/devhub-refiner.{service,path} ~/.config/systemd/user/
+# .service의 Environment=DEVHUB=%h/dev-hub 를 실제 경로로 수정
+systemctl --user daemon-reload
+systemctl --user enable --now devhub-refiner.path
+loginctl enable-linger "$USER"   # 헤드리스: 로그인 없이도 실행
+```
+
+### 아무 OS (cron 폴링 — 가장 견고)
+```cron
+* * * * * DEVHUB=/path/to/dev-hub /usr/bin/env bash /path/to/dev-hub/_meta/pipeline/refine-clips.sh >/dev/null 2>&1
+```
+(이벤트 트리거가 안 잡히는 환경/동기화 지연에 강함. 락·디바운스가 중복을 막아줌.)
+
+## 5. 검토
+
+워커가 `_clips/` → `0-inbox/`로 정제하면, Obsidian/에디터에서 `0-inbox/`를 읽고:
+- 유용 → `1-notes/`로 이동 + `status: living|stable`
+- 별로 → 삭제
+- 보관 → `9-archive/` + `status: archived`
+
+## 상태 확인
+
+`$DEVHUB/_meta/pipeline/status.md` 를 열면 마지막 실행 시각·큐 카운트가 보인다.
+
+## 플랫폼 메모
+
+- `refine-clips.sh`는 mac/Linux 모두 동작(`stat` 자동 감지, `brctl`은 mac에서만 작동, 없으면 무시).
+- Windows는 WSL에서 위 Linux 절차 권장.
+- 워커는 **반드시 한 곳에서만** — 두 곳이면 같은 클립을 중복 정제.

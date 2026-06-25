@@ -1,0 +1,17 @@
+# Linux systemd user service (oneshot). Pair with devhub-refiner.path.
+# Install:
+#   mkdir -p ~/.config/systemd/user
+#   cp devhub-refiner.service devhub-refiner.path ~/.config/systemd/user/
+#   # edit DEVHUB below if your path differs from ~/dev-hub
+#   chmod +x ~/dev-hub/_meta/pipeline/refine-clips.sh
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now devhub-refiner.path
+#   # (headless server: `loginctl enable-linger $USER` so user units run without an active login)
+[Unit]
+Description=dev-hub clip refiner (oneshot)
+
+[Service]
+Type=oneshot
+Environment=DEVHUB=%h/dev-hub
+# Environment=CLAUDE_BIN=%h/.local/bin/claude
+ExecStart=/usr/bin/env bash %h/dev-hub/_meta/pipeline/refine-clips.sh

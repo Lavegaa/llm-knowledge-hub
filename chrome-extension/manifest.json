@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "dev-hub clipper",
+  "version": "0.1.0",
+  "description": "현재 페이지를 마크다운으로 변환해 Obsidian dev-hub/_clips 폴더에 저장 (File System Access). watcher가 정제.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "dev-hub clipper"
+  },
+  "permissions": ["activeTab", "scripting"]
+}

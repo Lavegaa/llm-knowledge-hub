@@ -1,0 +1,24 @@
+# runtime / generated
+*.log
+vault-template/_meta/pipeline/status.md
+vault-template/_meta/pipeline/refine.log
+vault-template/_meta/pipeline/launchd.out.log
+vault-template/_meta/pipeline/launchd.err.log
+
+# clip lifecycle contents (keep the folders, ignore real clips/notes)
+vault-template/_clips/*.md
+vault-template/_clips/_done/*.md
+vault-template/_clips/_failed/*.md
+vault-template/_clips/_processing/*.md
+vault-template/0-inbox/*.md
+vault-template/1-notes/**/*.md
+vault-template/2-moc/*.md
+vault-template/9-archive/*.md
+
+# locks / caches
+.refine.lock
+.cache-synpress/
+.DS_Store
+
+# chrome extension local artifacts
+chrome-extension/*.zip

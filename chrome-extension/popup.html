@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    html, body { margin: 0; }
+    body {
+      width: 400px; height: 580px; box-sizing: border-box; padding: 12px 14px;
+      display: flex; flex-direction: column;
+      font: 13px/1.5 -apple-system, system-ui, sans-serif; color: #222;
+    }
+    h1 { font-size: 14px; margin: 0 0 8px; }
+    button { padding: 9px; border: 1px solid #d0d0d0; border-radius: 7px; background: #fafafa; cursor: pointer; font-size: 13px; }
+    button:hover { background: #f0f0f0; }
+    .full { width: 100%; }
+    button.primary { background: #6c5ce7; color: #fff; border-color: #6c5ce7; font-weight: 600; }
+    button.primary:hover { background: #5b4bd6; }
+    button:disabled { opacity: .45; cursor: default; }
+    label { display: block; font-size: 11px; color: #888; margin: 6px 0 2px; }
+    input[type=text], textarea { width: 100%; box-sizing: border-box; border: 1px solid #ddd; border-radius: 6px; padding: 6px 8px; font-size: 12px; }
+    textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; resize: none; white-space: pre; overflow: auto; min-height: 100%; }
+    .meta { font-size: 11px; color: #888; margin: 2px 0 4px; }
+    .seg { display: flex; gap: 6px; margin: 6px 0; }
+    .seg button { flex: 1; padding: 5px; font-size: 12px; }
+    .seg button.active { background: #6c5ce7; color: #fff; border-color: #6c5ce7; }
+
+    /* layout regions */
+    .top { flex: 0 0 auto; }
+    #previewArea { flex: 1 1 auto; min-height: 0; overflow: auto; display: none; }
+    .footer { flex: 0 0 auto; border-top: 1px solid #eee; margin-top: 10px; padding-top: 8px; }
+
+    /* rendered markdown viewer (fills the scroll area) */
+    .rendered { border: 1px solid #e3e3e3; border-radius: 8px; padding: 10px 12px; background: #fff; font-size: 13px; }
+    .rendered h1, .rendered h2, .rendered h3 { line-height: 1.3; margin: .8em 0 .4em; }
+    .rendered h1 { font-size: 17px; } .rendered h2 { font-size: 15px; } .rendered h3 { font-size: 13.5px; }
+    .rendered p { margin: .5em 0; }
+    .rendered ul, .rendered ol { margin: .4em 0; padding-left: 1.3em; }
+    .rendered li { margin: .15em 0; }
+    .rendered code { background: #f2f2f4; padding: 1px 4px; border-radius: 4px; font-size: 12px; }
+    .rendered pre { background: #f6f6f8; padding: 8px 10px; border-radius: 6px; overflow: auto; }
+    .rendered pre code { background: none; padding: 0; }
+    .rendered blockquote { margin: .5em 0; padding-left: 10px; border-left: 3px solid #ddd; color: #666; }
+    .rendered a { color: #5b4bd6; }
+    .rendered table { border-collapse: collapse; font-size: 12px; }
+    .rendered th, .rendered td { border: 1px solid #ddd; padding: 3px 7px; }
+    .rendered img { max-width: 100%; }
+    .rendered hr { border: none; border-top: 1px solid #eee; }
+    .rendered .fm { background: #f4f3fb; border: 1px solid #e6e3f5; border-radius: 6px; padding: 7px 9px; font-size: 11px; color: #555; white-space: pre-wrap; margin-bottom: 10px; }
+
+    .folder { font-size: 11px; color: #666; margin: 6px 0 0; word-break: break-all; }
+    .status { font-size: 12px; min-height: 18px; margin-bottom: 6px; }
+    .ok { color: #1a8a3a; } .err { color: #c0392b; }
+    .row { display: flex; gap: 6px; }
+    .row button { flex: 1; }
+  </style>
+</head>
+<body>
+  <!-- top: fixed -->
+  <div class="top">
+    <h1>📎 dev-hub clipper</h1>
+    <button id="preview" class="primary full">👁 추출 / 미리보기</button>
+  </div>
+
+  <!-- middle: scrollable preview/editor -->
+  <div id="previewArea">
+    <label for="filename">파일명</label>
+    <input id="filename" type="text" placeholder="auto.md" />
+    <div class="meta" id="charCount"></div>
+    <div class="seg">
+      <button id="viewBtn">👁 뷰</button>
+      <button id="editBtn">✏️ 편집</button>
+    </div>
+    <div id="rendered" class="rendered"></div>
+    <textarea id="content" style="display:none"></textarea>
+  </div>
+
+  <!-- bottom: fixed action footer -->
+  <div class="footer">
+    <div class="status" id="status"></div>
+    <button id="save" class="primary full" disabled>💾 _clips에 저장</button>
+    <div class="row" style="margin-top:6px">
+      <button id="setFolder">📁 _clips 폴더 설정/변경</button>
+    </div>
+    <div class="folder" id="folderName">폴더: (미설정)</div>
+  </div>
+
+  <script src="vendor/turndown.js"></script>
+  <script src="vendor/turndown-plugin-gfm.js"></script>
+  <script src="vendor/marked.min.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

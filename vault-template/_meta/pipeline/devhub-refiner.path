@@ -1,0 +1,11 @@
+# Linux systemd path unit — triggers devhub-refiner.service when _clips changes.
+# (edit DEVHUB path in the .service if not ~/dev-hub)
+[Unit]
+Description=watch dev-hub/_clips for new clips
+
+[Path]
+PathModified=%h/dev-hub/_clips
+Unit=devhub-refiner.service
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  macOS launchd agent (WatchPaths). Replace __DEVHUB__ with your dev-hub absolute path
+  and __CLAUDE_BIN__ with `which claude` (or remove that env line to auto-detect).
+
+  Install:
+    sed -e "s|__DEVHUB__|$DEVHUB|g" -e "s|__CLAUDE_BIN__|$(which claude)|g" \
+        com.example.devhub-clip-refiner.plist > ~/Library/LaunchAgents/com.example.devhub-clip-refiner.plist
+    chmod +x "$DEVHUB/_meta/pipeline/refine-clips.sh"
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.devhub-clip-refiner.plist
+  Note: WatchPaths needs a GUI login session (enable automatic login on a headless Mac),
+  otherwise use cron polling (see SETUP.md).
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.example.devhub-clip-refiner</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>__DEVHUB__/_meta/pipeline/refine-clips.sh</string>
+    </array>
+    <key>WatchPaths</key>
+    <array>
+        <string>__DEVHUB__/_clips</string>
+    </array>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+        <key>DEVHUB</key>
+        <string>__DEVHUB__</string>
+        <key>CLAUDE_BIN</key>
+        <string>__CLAUDE_BIN__</string>
+    </dict>
+    <key>RunAtLoad</key>
+    <false/>
+    <key>StandardOutPath</key>
+    <string>__DEVHUB__/_meta/pipeline/launchd.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>__DEVHUB__/_meta/pipeline/launchd.err.log</string>
+</dict>
+</plist>
