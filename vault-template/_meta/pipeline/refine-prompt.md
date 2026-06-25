@@ -15,7 +15,11 @@ Do exactly this, in order:
    - `title` (in Korean — translate if the source is English; keep it concise), `type`, `status: inbox`, `created: {{TODAY}}`, `updated: {{TODAY}}`, `tags: [...]`, `source: <original URL>`, `summary: <REQUIRED one line, in Korean>`, `related: [...]`.
 
    BODY rules:
-   - The refined/distilled content is **ALWAYS written in Korean (한국어)** — scannable headings + bullets capturing the key points, takeaways, and structure. Distill; do not just translate verbatim.
+   - The refined content is **ALWAYS in Korean (한국어)**, written as a FAITHFUL, well-structured rendering — **정보 보존 우선, 요약(executive summary) 아님**.
+     - 원문의 **모든 핵심 포인트·수치·고유명사·예시·논거·주의사항/트레이드오프를 빠짐없이** 한국어로 옮겨 구조화(헤딩 + 불릿).
+     - 제거 대상은 **중복·군더더기·수사(rhetoric)뿐**. 실질 정보는 생략하지 않는다.
+     - 목표 분량 ≈ **원문의 60~80%**. 원문이 풍부하면 정리도 그만큼 충실하게(불릿 몇 줄로 과압축 금지).
+     - 본질은 **번역 + 재구성**이지 압축 요약이 아니다.
    - **IF the clip's primary language is NOT Korean** (e.g. English): after the Korean refined content, append the original verbatim like this —
 
      ```
