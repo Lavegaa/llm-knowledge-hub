@@ -22,3 +22,6 @@ vault-template/9-archive/*.md
 
 # chrome extension local artifacts
 chrome-extension/*.zip
+
+# OMC / tooling state
+.omc/
