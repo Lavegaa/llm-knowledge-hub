@@ -49,6 +49,19 @@ Obsidian을 쓰면 그 vault를 열고, (선택) 코어 **Bases** 활성화 → 
 
 > 대안: Obsidian Web Clipper(앱 핸드오프)로 `_clips/`에 저장하거나, LLM에게 "정리해줘"로 직접 작성.
 
+## 3b. 캡처 — "정리해줘" 스킬 (Claude Code, 선택)
+
+대화에서 나온 지식을 "정리해줘" 한마디로 표준 노트화하는 인터랙티브 경로.
+
+1. `claude-skill/obsidian-doc/SKILL.md`를 열어 **`VAULT_DEVHUB`를 본인 dev-hub 절대경로로 1줄 수정**.
+2. Claude Code 스킬 위치에 복사:
+   - 전역: `cp -R claude-skill/obsidian-doc ~/.claude/skills/`
+   - 또는 프로젝트: `<repo>/.claude/skills/obsidian-doc/`
+3. Claude Code에서 질문→답변 후 **"정리해줘"** → 스킬이 분류·링크·요약해 `0-inbox/`에 저장.
+
+> 헤드리스 refiner(`refine-prompt.md`)와 **같은 표준**을 따른다. 규약 변경 시 `standard.md` 기준으로 둘 다 맞춘다.
+> Claude Code가 아닌 에이전트면 `SKILL.md`의 "저장 프로토콜"을 시스템 프롬프트로 차용하면 된다.
+
 ## 4. 정제 워커 설치 (한 머신에서만!)
 
 전제: 워커 머신에 **헤드리스 LLM**이 실행돼야 함. Claude Code면 로그인(`claude` 1회 실행) 또는 API 키.

@@ -186,6 +186,7 @@ dev-hub-system/
 │   ├── popup.html / popup.js #   UI: 추출→미리보기(렌더+편집)→저장
 │   ├── extract.js            #   페이지 주입(Readability 본문 추출)
 │   └── vendor/               #   Readability.js, turndown(+gfm), marked
+├── claude-skill/obsidian-doc/ # [캡처-대화] Claude Code "정리해줘" 스킬 (설치 시 경로 1줄 수정)
 └── vault-template/           # [지식 vault] 본인 vault 위치로 복사해 사용
     ├── _meta/
     │   ├── standard.md       #   지식 표준 SSOT (LLM·사람 참조)
