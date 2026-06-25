@@ -1,80 +1,81 @@
 ---
-title: Dev Hub 표준
+title: Dev Hub Standard
 type: reference
 status: stable
 created: 2026-06-24
-updated: 2026-06-24
+updated: 2026-06-25
 tags: [meta, dev-hub]
-summary: dev-hub 지식 허브의 폴더/frontmatter/타입/캡처 규약과 플러그인 설치 가이드
+summary: Folder / frontmatter / note-type / capture conventions and plugin setup for the dev-hub knowledge hub
 related: []
 ---
 
-# Dev Hub 표준
+# Dev Hub Standard
 
-이 폴더(`dev-hub/`)는 개발/기술 지식 허브다. 사람 우선·LLM 친화 단일 표준.
+This folder (`dev-hub/`) is a dev/technical knowledge hub. One human-first, LLM-friendly standard.
+(한국어: [standard-ko.md](./standard-ko.md))
 
-## 폴더
-- `0-inbox/` — 캡처 착륙 지점. "분류완료·미검토" 대기열.
-- `1-notes/` — 검토·승격된 영구 노트. 주제별 1단계 하위 폴더만 허용(사후 생성, 이름은 대응 MOC와 일치).
-- `2-moc/` — 주제 목차(Map of Content).
-- `9-archive/` — 더 안 보는 것.
-- `_templates/` `_attachments/` `_meta/` — 도구/메타.
+## Folders
+- `0-inbox/` — capture landing zone. The "classified but unreviewed" queue.
+- `1-notes/` — reviewed & promoted permanent notes. One level of topic subfolders allowed (created after the fact; name matches the corresponding MOC).
+- `2-moc/` — topic index (Map of Content).
+- `9-archive/` — things you no longer look at.
+- `_templates/` `_attachments/` `_meta/` — tooling/meta.
 
-## Frontmatter (전 노트 공통)
-`title, type, status, created, updated, tags, summary, related` (+ 선택 `source`, `aliases`).
+## Frontmatter (all notes)
+`title, type, status, created, updated, tags, summary, related` (+ optional `source`, `aliases`).
 - `type`: reference | concept | howto | log | decision | moc
 - `status`: inbox | living | stable | archived
-- `tags`: 소문자 kebab, 기존 재사용 우선
-- `summary`: **필수** 한 줄 (사람 스캔 + LLM 컨텍스트)
-- 필드는 위가 전부. 그 이상 추가 금지(YAGNI).
+- `tags`: lowercase kebab, reuse existing first
+- `summary`: **required** one line (human scan + LLM context)
+- These fields are all of them. Do not add more (YAGNI).
 
-## 노트 타입
-| type | 용도 | 원자성 | 파일명 |
+## Note types
+| type | use | atomicity | filename |
 |---|---|---|---|
-| reference | 외부 지식 정리(라이브러리/논문/툴) | 느슨 | 주제명 |
-| concept | 내 말로 이해한 개념 | 1노트 1개념 | 주제명 |
-| howto | 절차/레시피 | 느슨 | 주제명 |
-| log | 작업·디버깅 기록 | 느슨 | `YYYY-MM-DD-` |
-| decision | 기술 결정(ADR-lite) | 1결정 | `YYYY-MM-DD-` |
-| moc | 주제 목차 | - | 주제명 |
+| reference | external knowledge digest (library/paper/tool) | loose | topic name |
+| concept | a concept in your own words | 1 note = 1 concept | topic name |
+| howto | procedure/recipe | loose | topic name |
+| log | work/debug record | loose | `YYYY-MM-DD-` |
+| decision | tech decision (ADR-lite) | 1 decision | `YYYY-MM-DD-` |
+| moc | topic index | - | topic name |
 
-## 생애주기
-캡처(`0-inbox`, `status: inbox`) → 사람 검토(읽기) → 승격(`1-notes`, `status: living|stable`) → 낡으면 `9-archive`.
+## Lifecycle
+capture (`0-inbox`, `status: inbox`) → human review (read) → promote (`1-notes`, `status: living|stable`) → when stale → `9-archive`.
 
-## "옵시디언에 정리해줘" 규약 (LLM)
-1. type 자동 판별
-2. `1-notes/`·`2-moc/` 검색 → 기존 노트 `related` 링크 / 같은 주제면 append·갱신
-3. frontmatter 완성(`status: inbox`)
-4. 기존 태그 재사용
-5. `0-inbox/`에 저장
-6. 저장 경로 + 연결/갱신 노트 보고
-7. 주제 노트 ≈5–6개 넘으면 MOC 제안
+## "Organize into Obsidian" protocol (LLM)
+1. auto-detect `type`
+2. search `1-notes/` & `2-moc/` → link existing notes via `related` / if same topic exists, append·update it
+3. complete the frontmatter (`status: inbox`)
+4. reuse existing tags
+5. save into `0-inbox/`
+6. report the saved path + linked/updated notes
+7. when a topic exceeds ~5–6 notes, propose a MOC
 
-## 태그/링크
-- **태그** = 넓은 주제 도메인(`tts`, `web3`, `react`, `llm`). 필터링·RAG용.
-- **링크/`related`** = 직접 연결되는 특정 노트. 탐색·그래프용.
-- **MOC** = 태그가 커지면 `2-moc/<topic>.md`로 승격. 구조는 bottom-up.
+## Tags / links
+- **tags** = broad topic domains (`tts`, `web3`, `react`, `llm`). For filtering·RAG.
+- **links / `related`** = specific directly-connected notes. For navigation·graph.
+- **MOC** = when a tag grows, promote to `2-moc/<topic>.md`. Structure grows bottom-up.
 
-## 플러그인 설치 가이드 (Obsidian GUI에서 수동)
-- **Bases** (코어): 설정 → Core plugins → Bases 활성화. 쿼리/대시보드(`_meta/*.base`).
-- **Templater** (커뮤니티): Template folder = `dev-hub/_templates`. 날짜·제목 자동.
-- **QuickAdd** (커뮤니티): "Capture to inbox" 매크로 → `dev-hub/0-inbox`로 템플릿 적용.
-- **Tag Wrangler** (커뮤니티): 태그 rename/merge (`web3` vs `web-3` 정리).
-- (선택) **Linter**: `updated` 갱신/필드 강제 — 단 Templater와 `updated` 주인 충돌 주의(한쪽만).
-- **LLM/재발견 — Smart Connections 우선**: 로컬·무료·API키 불필요. 노트 옆 "관련 노트" 자동 패널 + 시맨틱 검색으로 `related`/MOC를 보완. 재발견·연결 목표에 직격, OAuth 밴 이슈도 회피.
-  - vault 안에서 직접 **대화형 RAG**가 필요해지면 그때 Smart Connections를 끄고 **Copilot**로 교체. Copilot 사용 시 Claude는 **API 키** 사용(구독 OAuth 금지 — 2026-01 서드파티 OAuth 제한, 밴 위험).
-  - "vault와 대화"는 평소 Claude Code/채팅으로 하므로 in-vault 챗(Copilot)이 필수는 아님.
+## Plugin setup (manual, in the Obsidian GUI)
+- **Bases** (core): Settings → Core plugins → enable Bases. Queries/dashboards (`_meta/*.base`).
+- **Templater** (community): Template folder = `dev-hub/_templates`. Auto date·title.
+- **QuickAdd** (community): "Capture to inbox" macro → apply template into `dev-hub/0-inbox`.
+- **Tag Wrangler** (community): rename/merge tags (clean up `web3` vs `web-3`).
+- (optional) **Linter**: refresh `updated` / enforce fields — but watch the `updated` owner conflict with Templater (only one).
+- **LLM / re-discovery — Smart Connections first**: local·free·no API key. A "related notes" side panel + semantic search that complements `related`/MOC. Directly serves the re-discovery goal and avoids the OAuth ban issue.
+  - When you need in-vault **conversational RAG**, switch Smart Connections off and use **Copilot** instead. With Copilot, use a Claude **API key** (no subscription OAuth — Jan-2026 third-party OAuth restriction, ban risk).
+  - "Chatting with the vault" is usually done via Claude Code/chat anyway, so in-vault chat (Copilot) isn't required.
 
-### 충돌 회피 규칙
-1. 쿼리 엔진 2개 금지(Bases만; Dataview는 TASK/인라인 필드 벽에 부딪힐 때만).
-2. `updated` 주인 하나(Templater 또는 Linter).
-3. 필드 프롬프트 주인 하나(QuickAdd 또는 Templater).
-4. RAG 인덱스 주인 하나(Copilot 또는 Smart Connections).
-5. Kanban은 `status`+Bases 워크플로와 중복 → status 트래커로 쓰지 말 것.
+### Conflict-avoidance rules
+1. No two query engines (Bases only; reach for Dataview only when you hit a TASK/inline-field wall).
+2. One `updated` owner (Templater or Linter).
+3. One field-prompt owner (QuickAdd or Templater).
+4. One RAG index owner (Copilot or Smart Connections).
+5. Kanban overlaps the `status`+Bases workflow → don't use it as a status tracker.
 
-## QoL 추천 (high-value)
-Omnisearch(전문검색) · Commander · Advanced Tables · Style Settings · Recent Files.
+## QoL picks (high-value)
+Omnisearch (full-text search) · Commander · Advanced Tables · Style Settings · Recent Files.
 
-## 대시보드
-- `_meta/inbox-queue.base` — `status: inbox` 검토 큐.
-- `_meta/needs-attention.base` — `summary`/`type`/`tags` 누락 노트.
+## Dashboards
+- `_meta/inbox-queue.base` — `status: inbox` review queue.
+- `_meta/needs-attention.base` — notes missing `summary`/`type`/`tags`.
